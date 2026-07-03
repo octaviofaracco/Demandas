@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Demandas · Grupo Javep</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --navy:#1B2431;
+  --navy-2:#242F40;
+  --steel:#3E6990;
+  --steel-light:#DCE8F2;
+  --bg:#F1F3F6;
+  --card:#FFFFFF;
+  --line:#E2E6EC;
+  --ink:#1B2431;
+  --ink-soft:#5B6472;
+
+  --afazer:#8A93A3;
+  --afazer-bg:#EEF0F3;
+  --andamento:#2563EB;
+  --andamento-bg:#E7EFFE;
+  --aguardando:#B7791F;
+  --aguardando-bg:#FBF0DC;
+  --concluido:#1D8A4B;
+  --concluido-bg:#E4F5EA;
+
+  --baixa:#3D9A5C;
+  --media:#C48A1E;
+  --alta:#D2691E;
+  --urgente:#C0392B;
+
+  --atrasado:#C0392B;
+  --atrasado-bg:#FBEAE8;
+
+  --proximo:#C97A1F;
+  --proximo-bg:#FBF1DF;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+
+/* ---------- HEADER ---------- */
+.topbar{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+  color:#fff;
+  padding:20px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.brand-mark{
+  width:38px;height:38px;border-radius:9px;
+  background:var(--steel);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Oswald',sans-serif;
+  font-weight:700;
+  font-size:18px;
+  letter-spacing:0.5px;
+  flex-shrink:0;
+}
+.brand h1{
+  font-family:'Oswald',sans-serif;
+  font-weight:600;
+  font-size:20px;
+  letter-spacing:0.3px;
+  margin:0;
+  line-height:1.15;
+}
+.brand span{
+  display:block;
+  font-size:12px;
+  color:#B9C3D1;
+  font-weight:400;
+  margin-top:2px;
+  letter-spacing:0.2px;
+}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.btn-ghost{
+  background:rgba(255,255,255,.08);
+  color:#E4E9F0;
+  border:1px solid rgba(255,255,255,.18);
+  padding:10px 14px;
+  border-radius:8px;
+  font-weight:600;
+  font-size:13px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.16);}
+.btn-new{
+  background:#fff;
+  color:var(--navy);
+  border:none;
+  padding:11px 20px;
+  border-radius:8px;
+  font-weight:600;
+  font-size:14px;
+  cursor:pointer;
+  display:flex;align-items:center;gap:8px;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn-new:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.18);}
+
+/* ---------- FILTERS ---------- */
+.filters{
+  max-width:1320px;
+  margin:0 auto;
+  padding:18px 28px 0;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:flex-end;
+}
+.field-mini{display:flex;flex-direction:column;gap:5px;}
+.field-mini label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:600;}
+.field-mini select, .field-mini input[type=text]{
+  border:1px solid var(--line);
+  background:var(--card);
+  border-radius:7px;
+  padding:8px 10px;
+  font-size:13.5px;
+  font-family:'Inter',sans-serif;
+  color:var(--ink);
+  min-width:150px;
+}
+.field-mini input[type=text]{min-width:200px;}
+.search-wrap{flex:1;}
+.clear-filters{
+  background:none;border:1px solid var(--line);color:var(--ink-soft);
+  border-radius:7px;padding:8px 12px;font-size:13px;cursor:pointer;font-weight:600;
+  height:37px;
+}
+.clear-filters:hover{background:var(--card);}
+
+/* ---------- TABS ---------- */
+.tabs{
+  max-width:1320px;margin:0 auto;padding:16px 28px 0;
+  display:flex;gap:6px;border-bottom:1px solid var(--line);
+}
+.tab{
+  padding:10px 16px;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--ink-soft);
+  cursor:pointer;
+  border-bottom:2.5px solid transparent;
+  display:flex;align-items:center;gap:7px;
+}
+.tab.active{color:var(--navy);border-bottom-color:var(--steel);}
+.tab .count{
+  background:var(--steel-light);color:var(--steel);
+  font-size:11px;padding:1px 7px;border-radius:20px;font-weight:700;
+}
+.tab.active .count{background:var(--navy);color:#fff;}
+
+/* ---------- BOARD ---------- */
+.board{
+  max-width:1320px;margin:0 auto;padding:20px 28px 60px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+}
+.list-view{max-width:1320px;margin:0 auto;padding:20px 28px 60px;display:flex;flex-direction:column;gap:10px;}
+
+.column{background:transparent;}
+.column-head{
+  display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:0 2px;
+}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.column-head h3{
+  font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.4px;
+  text-transform:uppercase;margin:0;color:var(--ink);
+}
+.column-head .n{color:var(--ink-soft);font-size:13px;font-weight:600;}
+.cards{display:flex;flex-direction:column;gap:10px;min-height:40px;}
+
+/* ---------- CARD ---------- */
+.card{
+  background:var(--card);
+  border-radius:10px;
+  padding:14px 15px;
+  box-shadow:0 1px 2px rgba(20,30,45,.06);
+  cursor:pointer;
+  border-left:4px solid var(--steel);
+  transition:box-shadow .12s ease, transform .12s ease;
+}
+.card:hover{box-shadow:0 4px 14px rgba(20,30,45,.13);transform:translateY(-1px);}
+.card.overdue{border-left-color:var(--atrasado);}
+.card.proximo{border-left-color:var(--proximo);}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.tags{display:flex;gap:6px;flex-wrap:wrap;}
+.tag{
+  font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:5px;
+  letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;
+}
+.tag-marca{background:var(--steel-light);color:var(--steel);}
+.tag-cidade{background:#F0F0F0;color:#666;}
+.prio{
+  font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;color:#fff;
+  text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;flex-shrink:0;
+}
+.card-title{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 8px;line-height:1.35;}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--ink-soft);}
+.due{display:flex;align-items:center;gap:5px;font-weight:600;}
+.due.late{color:var(--atrasado);}
+.due.soon{color:var(--proximo);}
+.upd-count{color:var(--ink-soft);display:flex;gap:8px;}
+.overdue-flag{
+  display:inline-block;background:var(--atrasado-bg);color:var(--atrasado);
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;margin-bottom:8px;letter-spacing:.3px;
+}
+.proximo-flag{
+  display:inline-block;background:var(--proximo-bg);color:var(--proximo);
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;margin-bottom:8px;letter-spacing:.3px;
+}
+
+.empty-col{
+  border:1.5px dashed var(--line);border-radius:10px;padding:26px 10px;
+  text-align:center;color:var(--ink-soft);font-size:12.5px;
+}
+.empty-state{
+  max-width:1320px;margin:40px auto;text-align:center;color:var(--ink-soft);
+  padding:60px 20px;
+}
+.empty-state h3{font-family:'Oswald',sans-serif;color:var(--ink);font-size:18px;margin-bottom:6px;}
+
+/* ---------- LIST CARD (concluidas) ---------- */
+.list-card{
+  background:var(--card);border-radius:10px;padding:14px 18px;
+  display:flex;align-items:center;gap:16px;cursor:pointer;
+  box-shadow:0 1px 2px rgba(20,30,45,.06);
+  border-left:4px solid var(--concluido);
+}
+.list-card:hover{box-shadow:0 4px 14px rgba(20,30,45,.12);}
+.list-card .card-title{margin:0;flex:1;min-width:200px;}
+.list-card .meta{font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+
+/* ---------- MODAL ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(20,25,35,.55);
+  display:none;align-items:flex-start;justify-content:center;
+  padding:40px 16px;overflow-y:auto;z-index:100;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--card);border-radius:14px;max-width:600px;width:100%;
+  padding:26px 28px 28px;box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.modal-head h2{font-family:'Oswald',sans-serif;font-size:18px;margin:0;color:var(--ink);}
+.close-x{background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer;line-height:1;padding:4px;}
+
+.save-status{
+  display:flex;align-items:center;gap:6px;font-size:12px;color:#B9C3D1;
+  padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.06);
+  white-space:nowrap;
+}
+.save-status .sdot{width:7px;height:7px;border-radius:50%;background:#8FA3B8;flex-shrink:0;}
+.save-status.saving .sdot{background:#E8B84B;animation:pulse 1s infinite;}
+.save-status.saved .sdot{background:#3FBF7F;}
+.save-status.error{color:#F4B7AE;background:rgba(192,57,43,.18);}
+.save-status.error .sdot{background:#E0564A;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.save-status .retry-btn{
+  background:none;border:1px solid rgba(255,255,255,.4);color:inherit;border-radius:12px;
+  padding:2px 9px;font-size:11px;cursor:pointer;margin-left:4px;
+}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.form-group label{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:700;}
+.form-group input, .form-group select, .form-group textarea{
+  border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;
+  font-family:'Inter',sans-serif;color:var(--ink);width:100%;
+}
+.form-group textarea{resize:vertical;min-height:60px;font-family:'Inter',sans-serif;}
+.form-group select{background:var(--card);}
+.form-group select:disabled{background:var(--bg);color:var(--ink-soft);cursor:not-allowed;}
+
+.pill-group{display:flex;gap:7px;flex-wrap:wrap;}
+.pill{
+  border:1.5px solid var(--line);background:var(--card);border-radius:20px;
+  padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink-soft);
+}
+.pill.sel-afazer{border-color:var(--afazer);background:var(--afazer-bg);color:var(--afazer);}
+.pill.sel-andamento{border-color:var(--andamento);background:var(--andamento-bg);color:var(--andamento);}
+.pill.sel-aguardando{border-color:var(--aguardando);background:var(--aguardando-bg);color:var(--aguardando);}
+.pill.sel-concluido{border-color:var(--concluido);background:var(--concluido-bg);color:var(--concluido);}
+.pill.sel-baixa{border-color:var(--baixa);background:#E9F7EE;color:var(--baixa);}
+.pill.sel-media{border-color:var(--media);background:#FBF2E1;color:var(--media);}
+.pill.sel-alta{border-color:var(--alta);background:#FBEBDD;color:var(--alta);}
+.pill.sel-urgente{border-color:var(--urgente);background:#FBE7E4;color:var(--urgente);}
+
+.updates-list{display:flex;flex-direction:column;gap:9px;max-height:220px;overflow-y:auto;margin-bottom:10px;padding-right:2px;}
+.update-item{
+  background:var(--bg);border-radius:8px;padding:9px 12px;font-size:13px;position:relative;
+}
+.update-item .u-date{font-size:10.5px;color:var(--ink-soft);font-weight:700;margin-bottom:3px;letter-spacing:.2px;}
+.update-item .u-text{color:var(--ink);white-space:pre-wrap;line-height:1.4;}
+.no-updates{color:var(--ink-soft);font-size:12.5px;padding:8px 2px;}
+.add-update-row{display:flex;gap:8px;}
+.add-update-row textarea{flex:1;min-height:44px;}
+.add-update-row button{
+  background:var(--navy);color:#fff;border:none;border-radius:8px;padding:0 16px;
+  font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0;
+}
+
+.milestones-list{display:flex;flex-direction:column;gap:7px;max-height:200px;overflow-y:auto;margin-bottom:10px;padding-right:2px;}
+.milestone-item{
+  display:flex;align-items:flex-start;gap:10px;background:var(--bg);border-radius:8px;padding:9px 11px;
+}
+.milestone-item.done{opacity:.55;}
+.milestone-item input[type=checkbox]{margin-top:3px;width:16px;height:16px;flex-shrink:0;accent-color:var(--concluido);cursor:pointer;}
+.milestone-body{flex:1;min-width:0;}
+.milestone-date{font-size:10.5px;font-weight:700;color:var(--steel);letter-spacing:.2px;margin-bottom:2px;}
+.milestone-date.late{color:var(--atrasado);}
+.milestone-item.done .milestone-date{color:var(--ink-soft);}
+.milestone-text{font-size:13px;color:var(--ink);line-height:1.4;word-break:break-word;}
+.milestone-item.done .milestone-text{text-decoration:line-through;}
+.milestone-del{background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:15px;flex-shrink:0;padding:2px 4px;line-height:1;}
+.milestone-del:hover{color:var(--urgente);}
+.no-milestones{color:var(--ink-soft);font-size:12.5px;padding:8px 2px;}
+.add-milestone-row{display:flex;gap:8px;align-items:flex-start;}
+.add-milestone-row input[type=date]{width:150px;flex-shrink:0;border:1px solid var(--line);border-radius:8px;padding:9px 8px;font-size:13px;font-family:'Inter',sans-serif;}
+.add-milestone-row input[type=text]{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13px;font-family:'Inter',sans-serif;}
+.add-milestone-row button{
+  background:var(--navy);color:#fff;border:none;border-radius:8px;padding:0 16px;
+  font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0;height:38px;
+}
+.milestone-progress{font-size:11px;color:var(--ink-soft);display:flex;align-items:center;gap:4px;}
+
+.modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);}
+.btn-danger{background:none;border:none;color:var(--urgente);font-size:13px;font-weight:600;cursor:pointer;}
+.right-actions{display:flex;gap:8px;}
+.btn-secondary{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;}
+.btn-primary{background:var(--steel);border:none;color:#fff;padding:9px 18px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;}
+.btn-complete{background:var(--concluido);border:none;color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;}
+.btn-reopen{background:var(--aguardando);border:none;color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--navy);color:#fff;padding:12px 20px;border-radius:9px;
+  font-size:13.5px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  z-index:200;opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+  max-width:90vw;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+.toast.toast-error{background:var(--urgente);}
+
+.confirm-modal{max-width:400px;}
+#confirm-overlay{z-index:150;}
+.confirm-modal h2{font-family:'Oswald',sans-serif;font-size:17px;margin:0 0 10px;color:var(--ink);}
+.confirm-message{font-size:14px;color:var(--ink-soft);line-height:1.5;margin:0;}
+.confirm-actions{border-top:none;padding-top:20px;justify-content:flex-end;margin-top:20px;}
+.btn-danger-solid{background:var(--urgente);border:none;color:#fff;padding:9px 18px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;}
+
+.section-label{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:700;margin:16px 0 8px;}
+
+@media (max-width:820px){
+  .board{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+}
+
+@media (max-width:600px){
+  .topbar{padding:16px 16px;}
+  .brand h1{font-size:17px;}
+  .brand span{font-size:11px;}
+  .brand-mark{width:34px;height:34px;font-size:16px;}
+  .topbar-actions{width:100%;}
+  .btn-new{padding:10px 16px;font-size:13.5px;flex:1;justify-content:center;order:3;flex-basis:100%;}
+  .btn-ghost{flex:1;text-align:center;padding:9px 10px;font-size:12px;}
+  .save-status{font-size:11px;padding:5px 10px;white-space:normal;flex:1 1 100%;justify-content:center;order:3;}
+
+  .filters{padding:14px 16px 0;gap:8px;}
+  .field-mini{flex:1 1 140px;}
+  .field-mini select, .field-mini input[type=text]{min-width:0;width:100%;}
+  .search-wrap{flex:1 1 100%;}
+  .clear-filters{flex:1 1 100%;}
+
+  .tabs{padding:14px 16px 0;}
+  .tab{padding:9px 12px;font-size:13px;}
+
+  .board{padding:16px 16px 50px;gap:14px;}
+  .list-view{padding:16px 16px 50px;}
+
+  .card{padding:13px 14px;}
+  .list-card{flex-wrap:wrap;padding:13px 14px;}
+  .list-card .meta{width:100%;}
+
+  .overlay{padding:0;align-items:stretch;}
+  .modal{
+    max-width:100%;min-height:100%;border-radius:0;
+    padding:20px 16px 100px; /* espaço extra no fim para não cobrir com o teclado */
+  }
+  .confirm-modal{border-radius:14px;min-height:auto;margin:auto 16px;}
+
+  .modal-actions{flex-direction:column-reverse;align-items:stretch;gap:10px;}
+  .modal-actions .btn-danger{align-self:center;}
+  .right-actions{flex-direction:column;width:100%;gap:8px;}
+  .right-actions button{width:100%;padding:12px 16px;font-size:14px;}
+
+  .pill{padding:8px 14px;font-size:13px;}
+  .add-update-row{flex-direction:column;}
+  .add-update-row button{padding:11px 16px;}
+  .add-milestone-row{flex-direction:column;}
+  .add-milestone-row input[type=date]{width:100%;}
+  .add-milestone-row button{padding:11px 16px;height:auto;}
+  .confirm-actions button{width:100%;padding:12px 16px;font-size:14px;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">JP</div>
+    <div>
+      <h1>Painel de Demandas</h1>
+      <span id="brand-sub">Grupo Javep · organização por marca e cidade</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-ghost" onclick="exportBackup()" title="Baixar um arquivo com todas as demandas">⭳ Backup</button>
+    <button class="btn-ghost" onclick="document.getElementById('restore-file').click()" title="Restaurar a partir de um arquivo de backup">⭱ Restaurar</button>
+    <input type="file" id="restore-file" accept="application/json" style="display:none;" onchange="importBackup(event)">
+    <button class="btn-new" onclick="openNewTask()">+ Nova demanda</button>
+  </div>
+  <span class="save-status saved" id="save-status" style="display:none;">
+    <span class="sdot"></span><span id="save-status-text">Salvo</span>
+  </span>
+</div>
+
+<div class="filters">
+  <div class="field-mini">
+    <label>Marca</label>
+    <select id="f-marca" onchange="render()"></select>
+  </div>
+  <div class="field-mini">
+    <label>Cidade</label>
+    <select id="f-cidade" onchange="render()"></select>
+  </div>
+  <div class="field-mini">
+    <label>Prioridade</label>
+    <select id="f-prioridade" onchange="render()">
+      <option value="">Todas</option>
+      <option value="urgente">Urgente</option>
+      <option value="alta">Alta</option>
+      <option value="media">Média</option>
+      <option value="baixa">Baixa</option>
+    </select>
+  </div>
+  <div class="field-mini search-wrap">
+    <label>Buscar</label>
+    <input type="text" id="f-busca" placeholder="Buscar por texto da demanda..." oninput="render()">
+  </div>
+  <button class="clear-filters" onclick="clearFilters()">Limpar filtros</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-ativas" onclick="switchTab('ativas')">Ativas <span class="count" id="count-ativas">0</span></div>
+  <div class="tab" id="tab-concluidas" onclick="switchTab('concluidas')">Concluídas <span class="count" id="count-concluidas">0</span></div>
+</div>
+
+<div id="board-ativas" class="board"></div>
+<div id="board-concluidas" class="list-view" style="display:none;"></div>
+<div id="empty" class="empty-state" style="display:none;">
+  <h3>Nenhuma demanda por aqui</h3>
+  <p>Crie sua primeira demanda para começar a organizar o dia a dia.</p>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="confirm-overlay">
+  <div class="modal confirm-modal">
+    <h2 id="confirm-title">Tem certeza?</h2>
+    <p id="confirm-message" class="confirm-message"></p>
+    <div class="modal-actions confirm-actions">
+      <button class="btn-secondary" id="confirm-cancel">Cancelar</button>
+      <button class="btn-danger-solid" id="confirm-ok">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Nova demanda</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Marca</label>
+        <select id="in-marca"></select>
+      </div>
+      <div class="form-group">
+        <label>Cidade</label>
+        <select id="in-cidade"></select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Nome da demanda</label>
+      <input type="text" id="in-nome" placeholder="Ex: Atualizar tabela de preços">
+    </div>
+
+    <div class="form-group">
+      <label>Descrição</label>
+      <textarea id="in-demanda" placeholder="Descreva a atividade..."></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Data inicial</label>
+        <input type="date" id="in-data-inicio">
+      </div>
+      <div class="form-group">
+        <label>Data final (prazo geral)</label>
+        <input type="date" id="in-data-fim">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Status</label>
+      <div class="pill-group" id="in-status-group">
+        <div class="pill" data-val="afazer" onclick="selectPill('status','afazer')">A Fazer</div>
+        <div class="pill" data-val="andamento" onclick="selectPill('status','andamento')">Em Andamento</div>
+        <div class="pill" data-val="aguardando" onclick="selectPill('status','aguardando')">Aguardando</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Prioridade</label>
+      <div class="pill-group" id="in-prioridade-group">
+        <div class="pill" data-val="baixa" onclick="selectPill('prioridade','baixa')">Baixa</div>
+        <div class="pill" data-val="media" onclick="selectPill('prioridade','media')">Média</div>
+        <div class="pill" data-val="alta" onclick="selectPill('prioridade','alta')">Alta</div>
+        <div class="pill" data-val="urgente" onclick="selectPill('prioridade','urgente')">Urgente</div>
+      </div>
+    </div>
+
+    <div id="milestones-block" style="display:none;">
+      <div class="section-label">Etapas de entrega <span class="milestone-progress" id="milestone-progress"></span></div>
+      <div class="milestones-list" id="milestones-list"></div>
+      <div class="add-milestone-row">
+        <input type="date" id="in-new-milestone-date">
+        <input type="text" id="in-new-milestone-text" placeholder="Ex: Fazer análise de mercado">
+        <button onclick="addMilestone()">Adicionar</button>
+      </div>
+    </div>
+
+    <div id="updates-block" style="display:none;">
+      <div class="section-label">Atualizações</div>
+      <div class="updates-list" id="updates-list"></div>
+      <div class="add-update-row">
+        <textarea id="in-new-update" placeholder="Escreva uma atualização sobre o andamento..."></textarea>
+        <button onclick="addUpdate()">Adicionar</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-danger" id="btn-delete" onclick="deleteTask()" style="display:none;">Excluir demanda</button>
+      <div class="right-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn-reopen" id="btn-reopen" onclick="reopenTask()" style="display:none;">Reabrir</button>
+        <button class="btn-complete" id="btn-complete" onclick="completeTask()" style="display:none;">Marcar como concluída</button>
+        <button class="btn-primary" onclick="saveTask()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MARCAS = ["Chevrolet","GAC","Royal Enfield","Grupo (Geral)"];
+const CIDADES = ["Jaú","Araçatuba","Marília","São Carlos","São José do Rio Preto","Ribeirão Preto","Bauru","Presidente Prudente"];
+const CIDADES_FORM = [...CIDADES, "Todas"]; // "Todas" fica disponível para escolher manualmente, e é usada automaticamente quando a marca é "Grupo (Geral)"
+const MARCA_GERAL = "Grupo (Geral)";
+
+const STATUS_LABELS = {afazer:"A Fazer", andamento:"Em Andamento", aguardando:"Aguardando", concluido:"Concluído"};
+const STATUS_COLORS = {afazer:"var(--afazer)", andamento:"var(--andamento)", aguardando:"var(--aguardando)", concluido:"var(--concluido)"};
+
+let tasks = [];
+let currentTask = null; // task being edited, or null for new
+let currentTab = 'ativas';
+let formState = {status:'afazer', prioridade:'media'};
+
+const STORAGE_KEY = 'javep_demandas_tasks';
+
+// Dentro do Claude.ai, window.storage salva na nuvem (sincroniza entre sessões do chat).
+// Fora dele (arquivo aberto direto no navegador, GitHub Pages, etc.), essa API não
+// existe — nesse caso usamos localStorage do próprio navegador como alternativa, para
+// que o app funcione de qualquer jeito. É por isso que os dados ficam presos ao
+// navegador/computador usado (não sincronizam entre dispositivos) quando fora do Claude.
+const USING_CLOUD_STORAGE = (typeof window.storage !== 'undefined' && window.storage !== null);
+
+async function storageGet(key){
+  if(USING_CLOUD_STORAGE){
+    return await window.storage.get(key, false);
+  }
+  const raw = localStorage.getItem(key);
+  if(raw === null) throw new Error('key not found in localStorage');
+  return {key, value: raw, shared:false};
+}
+
+async function storageSet(key, value){
+  if(USING_CLOUD_STORAGE){
+    return await window.storage.set(key, value, false);
+  }
+  localStorage.setItem(key, value);
+  return {key, value, shared:false};
+}
+
+let loadFailed = false;
+
+async function loadTasks(){
+  const maxAttempts = 3;
+  let lastError = null;
+  for(let attempt=1; attempt<=maxAttempts; attempt++){
+    try{
+      const res = await storageGet(STORAGE_KEY);
+      tasks = res && res.value ? JSON.parse(res.value) : [];
+      loadFailed = false;
+      render();
+      return;
+    }catch(e){
+      lastError = e;
+      console.error(`Erro ao carregar (tentativa ${attempt}/${maxAttempts})`, e);
+      if(attempt<maxAttempts){
+        await new Promise(r=>setTimeout(r, attempt*700));
+      }
+    }
+  }
+  // A leitura pode falhar tanto por ser a primeira vez usando o app (chave ainda
+  // não existe) quanto por instabilidade real. Não dá para saber com certeza qual
+  // dos dois é, então seguimos com lista vazia em vez de travar o botão Salvar —
+  // é preferível a experiência funcionar do que ficar bloqueada por segurança demais.
+  console.warn('Não foi possível confirmar dados salvos anteriormente, iniciando com lista vazia.', lastError);
+  tasks = [];
+  loadFailed = false;
+  render();
+}
+
+async function saveTasks(){
+  const statusEl = document.getElementById('save-status');
+  const statusText = document.getElementById('save-status-text');
+  statusEl.style.display = 'flex';
+  statusEl.className = 'save-status saving';
+  statusText.textContent = 'Salvando...';
+
+  const maxAttempts = 3;
+  for(let attempt=1; attempt<=maxAttempts; attempt++){
+    try{
+      const result = await storageSet(STORAGE_KEY, JSON.stringify(tasks));
+      if(!result) throw new Error('Resposta vazia do armazenamento');
+      statusEl.className = 'save-status saved';
+      statusText.textContent = 'Salvo';
+      setTimeout(()=>{ if(statusEl.className==='save-status saved') statusEl.style.display='none'; }, 2000);
+      return true;
+    }catch(e){
+      console.error(`Erro ao salvar (tentativa ${attempt}/${maxAttempts})`, e);
+      if(attempt<maxAttempts){
+        await new Promise(r=>setTimeout(r, attempt*700));
+      }
+    }
+  }
+  // todas as tentativas falharam
+  statusEl.className = 'save-status error';
+  statusText.innerHTML = 'Não foi possível salvar <button class="retry-btn" onclick="saveTasks()">Tentar de novo</button>';
+  showToast('Não conseguimos salvar na nuvem agora. Use o botão "Backup" no topo para guardar um arquivo local, por segurança.', true);
+  return false;
+}
+
+function uid(){ return 't' + Date.now() + Math.random().toString(36).slice(2,8); }
+
+function exportBackup(){
+  try{
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      app: 'javep-demandas',
+      tasks: tasks
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = todayStr();
+    a.href = url;
+    a.download = `javep-demandas-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    showToast(`Backup baixado (${tasks.length} demanda${tasks.length===1?'':'s'}).`);
+  }catch(e){
+    console.error('Erro ao gerar backup', e);
+    showToast('Não foi possível gerar o arquivo de backup.', true);
+  }
+}
+
+async function importBackup(event){
+  const file = event.target.files[0];
+  event.target.value = ''; // permite selecionar o mesmo arquivo de novo depois
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const restored = Array.isArray(parsed) ? parsed : parsed.tasks;
+    if(!Array.isArray(restored)) throw new Error('Formato de backup inválido');
+
+    const ok = await showConfirm(
+      `Este backup tem ${restored.length} demanda${restored.length===1?'':'s'}. Restaurar vai substituir todas as demandas atuais do app. Deseja continuar?`,
+      'Restaurar backup',
+      'Restaurar'
+    );
+    if(!ok) return;
+
+    tasks = restored;
+    await saveTasks();
+    render();
+    showToast('Backup restaurado com sucesso.');
+  }catch(e){
+    console.error('Erro ao restaurar backup', e);
+    showToast('Não foi possível ler esse arquivo de backup.', true);
+  }
+}
+
+function showToast(message, isError){
+  const t = document.getElementById('toast');
+  t.textContent = message;
+  t.className = 'toast show' + (isError ? ' toast-error':'');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.classList.remove('show'); }, 3200);
+}
+
+function showConfirm(message, title, okLabel){
+  return new Promise((resolve)=>{
+    const overlay = document.getElementById('confirm-overlay');
+    document.getElementById('confirm-title').textContent = title || 'Tem certeza?';
+    document.getElementById('confirm-message').textContent = message;
+    const okBtn = document.getElementById('confirm-ok');
+    const cancelBtn = document.getElementById('confirm-cancel');
+    okBtn.textContent = okLabel || 'Confirmar';
+    overlay.classList.add('show');
+
+    function cleanup(result){
+      overlay.classList.remove('show');
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      overlay.removeEventListener('click', onOverlay);
+      resolve(result);
+    }
+    function onOk(){ cleanup(true); }
+    function onCancel(){ cleanup(false); }
+    function onOverlay(e){ if(e.target===overlay) cleanup(false); }
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    overlay.addEventListener('click', onOverlay);
+  });
+}
+
+function fillSelect(sel, arr, includeAll){
+  sel.innerHTML = '';
+  if(includeAll){
+    const o = document.createElement('option');
+    o.value=''; o.textContent='Todas as ' + (arr===MARCAS?'marcas':'cidades');
+    sel.appendChild(o);
+  }
+  arr.forEach(v=>{
+    const o = document.createElement('option');
+    o.value=v; o.textContent=v;
+    sel.appendChild(o);
+  });
+}
+
+function initSelects(){
+  fillSelect(document.getElementById('f-marca'), MARCAS, true);
+  fillSelect(document.getElementById('f-cidade'), CIDADES_FORM, true);
+  fillSelect(document.getElementById('in-marca'), MARCAS, false);
+  fillSelect(document.getElementById('in-cidade'), CIDADES_FORM, false);
+  document.getElementById('in-marca').addEventListener('change', ()=>handleMarcaChange(true));
+}
+
+// Quando a marca é "Grupo (Geral)", a demanda vale para todas as cidades,
+// então trava o campo cidade em "Todas" e impede seleção manual.
+// userTriggered=true só quando o próprio usuário troca a marca no select
+// (evita resetar uma cidade "Todas" escolhida manualmente ao reabrir uma demanda salva).
+function handleMarcaChange(userTriggered){
+  const marcaSel = document.getElementById('in-marca');
+  const cidadeSel = document.getElementById('in-cidade');
+  if(marcaSel.value === MARCA_GERAL){
+    cidadeSel.value = 'Todas';
+    cidadeSel.disabled = true;
+  } else {
+    cidadeSel.disabled = false;
+    if(userTriggered && cidadeSel.value === 'Todas'){
+      cidadeSel.value = CIDADES[0];
+    }
+  }
+}
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function isOverdue(task){
+  if(!task.dataFim || task.status==='concluido') return false;
+  return task.dataFim < todayStr();
+}
+
+// Quantos dias de antecedência avisar "prazo próximo", de acordo com a prioridade.
+// Prioridades mais críticas avisam mais cedo.
+const URGENCY_THRESHOLD = {urgente:5, alta:3, media:2, baixa:1};
+
+function daysUntil(dateIso){
+  const today = new Date(todayStr()+'T00:00:00');
+  const due = new Date(dateIso+'T00:00:00');
+  return Math.round((due-today)/86400000);
+}
+
+// Retorna null (sem alerta), ou {level:'proximo'|'atrasado', label:'...'}
+function getUrgency(task){
+  if(!task.dataFim || task.status==='concluido') return null;
+  const days = daysUntil(task.dataFim);
+  if(days<0) return {level:'atrasado', label:'Atrasado'};
+  const threshold = URGENCY_THRESHOLD[task.prioridade] ?? 2;
+  if(days<=threshold){
+    if(days===0) return {level:'proximo', label:'Entrega hoje'};
+    if(days===1) return {level:'proximo', label:'Entrega amanhã'};
+    return {level:'proximo', label:`Prazo em ${days} dias`};
+  }
+  return null;
+}
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.getElementById('tab-ativas').classList.toggle('active', tab==='ativas');
+  document.getElementById('tab-concluidas').classList.toggle('active', tab==='concluidas');
+  render();
+}
+
+function clearFilters(){
+  document.getElementById('f-marca').value='';
+  document.getElementById('f-cidade').value='';
+  document.getElementById('f-prioridade').value='';
+  document.getElementById('f-busca').value='';
+  render();
+}
+
+function getFiltered(){
+  const marca = document.getElementById('f-marca').value;
+  const cidade = document.getElementById('f-cidade').value;
+  const prio = document.getElementById('f-prioridade').value;
+  const busca = document.getElementById('f-busca').value.trim().toLowerCase();
+  return tasks.filter(t=>{
+    if(marca && t.marca!==marca) return false;
+    if(cidade && t.cidade!==cidade) return false;
+    if(prio && t.prioridade!==prio) return false;
+    if(busca && !((t.nome||'')+' '+(t.demanda||'')).toLowerCase().includes(busca)) return false;
+    return true;
+  });
+}
+
+function render(){
+  const filtered = getFiltered();
+  const ativas = filtered.filter(t=>t.status!=='concluido');
+  const concluidas = filtered.filter(t=>t.status==='concluido').sort((a,b)=> (b.concludedAt||'').localeCompare(a.concludedAt||''));
+
+  document.getElementById('count-ativas').textContent = ativas.length;
+  document.getElementById('count-concluidas').textContent = concluidas.length;
+
+  document.getElementById('board-ativas').style.display = currentTab==='ativas' ? 'grid':'none';
+  document.getElementById('board-concluidas').style.display = currentTab==='concluidas' ? 'flex':'none';
+
+  const empty = document.getElementById('empty');
+  if(tasks.length===0){
+    empty.style.display='block';
+    document.getElementById('board-ativas').style.display='none';
+    document.getElementById('board-concluidas').style.display='none';
+    return;
+  } else {
+    empty.style.display='none';
+  }
+
+  if(currentTab==='ativas'){
+    renderBoard(ativas);
+  } else {
+    renderList(concluidas);
+  }
+}
+
+function renderBoard(list){
+  const cols = ['afazer','andamento','aguardando'];
+  const container = document.getElementById('board-ativas');
+  container.innerHTML = '';
+  cols.forEach(colKey=>{
+    const colTasks = list.filter(t=>t.status===colKey).sort((a,b)=>{
+      // mais urgente primeiro (atrasado > prazo próximo > normal), depois por data
+      const ua = getUrgency(a), ub = getUrgency(b);
+      const wa = ua ? (ua.level==='atrasado'?2:1) : 0;
+      const wb = ub ? (ub.level==='atrasado'?2:1) : 0;
+      if(wa!==wb) return wb-wa;
+      return (a.dataFim||'9999').localeCompare(b.dataFim||'9999');
+    });
+    const col = document.createElement('div');
+    col.className='column';
+    col.innerHTML = `<div class="column-head">
+        <span class="dot" style="background:${STATUS_COLORS[colKey]}"></span>
+        <h3>${STATUS_LABELS[colKey]}</h3>
+        <span class="n">${colTasks.length}</span>
+      </div>
+      <div class="cards" id="cards-${colKey}"></div>`;
+    container.appendChild(col);
+    const cardsWrap = col.querySelector('.cards');
+    if(colTasks.length===0){
+      cardsWrap.innerHTML = `<div class="empty-col">Nenhuma demanda aqui</div>`;
+    } else {
+      colTasks.forEach(t=> cardsWrap.appendChild(buildCard(t)));
+    }
+  });
+}
+
+function prioColor(p){
+  return {baixa:'var(--baixa)', media:'var(--media)', alta:'var(--alta)', urgente:'var(--urgente)'}[p] || 'var(--media)';
+}
+function prioLabel(p){
+  return {baixa:'Baixa', media:'Média', alta:'Alta', urgente:'Urgente'}[p] || '—';
+}
+
+function buildCard(t){
+  const div = document.createElement('div');
+  const urgency = getUrgency(t);
+  const cardClass = urgency ? ' ' + (urgency.level==='atrasado' ? 'overdue' : 'proximo') : '';
+  div.className = 'card' + cardClass;
+  div.onclick = ()=> openEdit(t.id);
+
+  let flagHtml = '';
+  if(urgency && urgency.level==='atrasado'){
+    flagHtml = `<span class="overdue-flag">${urgency.label}</span><br>`;
+  } else if(urgency && urgency.level==='proximo'){
+    flagHtml = `<span class="proximo-flag">${urgency.label}</span><br>`;
+  }
+
+  const dueClass = urgency ? (urgency.level==='atrasado' ? 'late' : 'soon') : '';
+  const milestones = t.milestones || [];
+  const msDone = milestones.filter(m=>m.concluido).length;
+
+  div.innerHTML = `
+    <div class="card-top">
+      <div class="tags">
+        <span class="tag tag-marca">${t.marca}</span>
+        <span class="tag tag-cidade">${t.cidade}</span>
+      </div>
+      <span class="prio" style="background:${prioColor(t.prioridade)}">${prioLabel(t.prioridade)}</span>
+    </div>
+    ${flagHtml}
+    <p class="card-title">${escapeHtml(t.nome || t.demanda || '(sem nome)')}</p>
+    <div class="card-bottom">
+      <span class="due ${dueClass}">📅 ${fmtDate(t.dataFim)}</span>
+      <span class="upd-count">
+        ${milestones.length ? `<span>☑ ${msDone}/${milestones.length}</span>` : ''}
+        <span>${(t.updates||[]).length} atualiz.</span>
+      </span>
+    </div>
+  `;
+  return div;
+}
+
+function renderList(list){
+  const container = document.getElementById('board-concluidas');
+  container.innerHTML = '';
+  if(list.length===0){
+    container.innerHTML = `<div class="empty-col">Nenhuma demanda concluída ainda</div>`;
+    return;
+  }
+  list.forEach(t=>{
+    const div = document.createElement('div');
+    div.className='list-card';
+    div.onclick = ()=> openEdit(t.id);
+    div.innerHTML = `
+      <div class="tags">
+        <span class="tag tag-marca">${t.marca}</span>
+        <span class="tag tag-cidade">${t.cidade}</span>
+      </div>
+      <p class="card-title">${escapeHtml(t.nome || t.demanda || '(sem nome)')}</p>
+      <span class="meta">Concluída em ${fmtDate(t.concludedAt)}</span>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/* ---------- MODAL LOGIC ---------- */
+
+function selectPill(group, val){
+  formState[group] = val;
+  paintPills();
+}
+
+function paintPills(){
+  document.querySelectorAll('#in-status-group .pill').forEach(p=>{
+    p.classList.remove('sel-afazer','sel-andamento','sel-aguardando','sel-concluido');
+    if(p.dataset.val===formState.status) p.classList.add('sel-'+p.dataset.val);
+  });
+  document.querySelectorAll('#in-prioridade-group .pill').forEach(p=>{
+    p.classList.remove('sel-baixa','sel-media','sel-alta','sel-urgente');
+    if(p.dataset.val===formState.prioridade) p.classList.add('sel-'+p.dataset.val);
+  });
+}
+
+function openNewTask(){
+  currentTask = null;
+  formState = {status:'afazer', prioridade:'media'};
+  document.getElementById('modal-title').textContent = 'Nova demanda';
+  document.getElementById('in-marca').value = MARCAS[0];
+  document.getElementById('in-cidade').value = CIDADES[0];
+  document.getElementById('in-nome').value = '';
+  document.getElementById('in-demanda').value = '';
+  document.getElementById('in-data-inicio').value = todayStr();
+  document.getElementById('in-data-fim').value = '';
+  handleMarcaChange();
+  document.getElementById('updates-block').style.display='none';
+  document.getElementById('milestones-block').style.display='none';
+  document.getElementById('btn-delete').style.display='none';
+  document.getElementById('btn-complete').style.display='none';
+  document.getElementById('btn-reopen').style.display='none';
+  paintPills();
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openEdit(id){
+  const t = tasks.find(x=>x.id===id);
+  if(!t) return;
+  currentTask = t;
+  formState = {status:t.status, prioridade:t.prioridade};
+  document.getElementById('modal-title').textContent = 'Editar demanda';
+  document.getElementById('in-marca').value = t.marca;
+  document.getElementById('in-cidade').value = t.cidade;
+  document.getElementById('in-nome').value = t.nome || '';
+  document.getElementById('in-demanda').value = t.demanda || '';
+  document.getElementById('in-data-inicio').value = t.dataInicio || '';
+  document.getElementById('in-data-fim').value = t.dataFim || '';
+  handleMarcaChange();
+  document.getElementById('updates-block').style.display='block';
+  document.getElementById('milestones-block').style.display='block';
+  document.getElementById('btn-delete').style.display='inline-block';
+  document.getElementById('btn-complete').style.display = t.status==='concluido' ? 'none':'inline-block';
+  document.getElementById('btn-reopen').style.display = t.status==='concluido' ? 'inline-block':'none';
+  renderUpdates(t);
+  renderMilestones(t);
+  paintPills();
+  document.getElementById('overlay').classList.add('show');
+}
+
+function renderUpdates(t){
+  const wrap = document.getElementById('updates-list');
+  const ups = (t.updates||[]).slice().sort((a,b)=> b.date.localeCompare(a.date));
+  if(ups.length===0){
+    wrap.innerHTML = '<div class="no-updates">Nenhuma atualização registrada ainda.</div>';
+    return;
+  }
+  wrap.innerHTML = ups.map(u=>`
+    <div class="update-item">
+      <div class="u-date">${fmtDateTime(u.date)}</div>
+      <div class="u-text">${escapeHtml(u.text)}</div>
+    </div>`).join('');
+}
+
+function fmtDateTime(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+
+function renderMilestones(t){
+  const wrap = document.getElementById('milestones-list');
+  const progress = document.getElementById('milestone-progress');
+  const ms = (t.milestones||[]).slice().sort((a,b)=> (a.data||'9999').localeCompare(b.data||'9999'));
+
+  if(ms.length===0){
+    wrap.innerHTML = '<div class="no-milestones">Nenhuma etapa cadastrada ainda.</div>';
+    progress.textContent = '';
+    return;
+  }
+
+  const done = ms.filter(m=>m.concluido).length;
+  progress.textContent = `(${done}/${ms.length})`;
+
+  wrap.innerHTML = ms.map(m=>{
+    const late = !m.concluido && m.data && m.data < todayStr();
+    return `
+    <div class="milestone-item ${m.concluido?'done':''}">
+      <input type="checkbox" ${m.concluido?'checked':''} onchange="toggleMilestone('${m.id}')">
+      <div class="milestone-body">
+        <div class="milestone-date ${late?'late':''}">${fmtDate(m.data)}${late?' · atrasada':''}</div>
+        <div class="milestone-text">${escapeHtml(m.texto)}</div>
+      </div>
+      <button class="milestone-del" onclick="deleteMilestone('${m.id}')" title="Excluir etapa">✕</button>
+    </div>`;
+  }).join('');
+}
+
+async function addMilestone(){
+  if(!currentTask) return;
+  const dateInput = document.getElementById('in-new-milestone-date');
+  const textInput = document.getElementById('in-new-milestone-text');
+  const data = dateInput.value;
+  const texto = textInput.value.trim();
+  if(!data || !texto){
+    showToast('Preencha a data e a descrição da etapa.', true);
+    return;
+  }
+  if(!currentTask.milestones) currentTask.milestones=[];
+  currentTask.milestones.push({id:uid(), data, texto, concluido:false});
+  dateInput.value='';
+  textInput.value='';
+  await saveTasks();
+  renderMilestones(currentTask);
+  render();
+}
+
+async function toggleMilestone(id){
+  if(!currentTask || !currentTask.milestones) return;
+  const m = currentTask.milestones.find(x=>x.id===id);
+  if(!m) return;
+  m.concluido = !m.concluido;
+  await saveTasks();
+  renderMilestones(currentTask);
+  render();
+}
+
+async function deleteMilestone(id){
+  if(!currentTask || !currentTask.milestones) return;
+  currentTask.milestones = currentTask.milestones.filter(x=>x.id!==id);
+  await saveTasks();
+  renderMilestones(currentTask);
+  render();
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+  currentTask = null;
+}
+
+async function saveTask(){
+  const marca = document.getElementById('in-marca').value;
+  const cidade = marca === MARCA_GERAL ? 'Todas' : document.getElementById('in-cidade').value;
+  const nome = document.getElementById('in-nome').value.trim();
+  const demanda = document.getElementById('in-demanda').value.trim();
+  const dataInicio = document.getElementById('in-data-inicio').value;
+  const dataFim = document.getElementById('in-data-fim').value;
+
+  if(!nome){
+    showToast('Escreva o nome da demanda antes de salvar.', true);
+    return;
+  }
+
+  if(currentTask){
+    currentTask.marca = marca;
+    currentTask.cidade = cidade;
+    currentTask.nome = nome;
+    currentTask.demanda = demanda;
+    currentTask.dataInicio = dataInicio;
+    currentTask.dataFim = dataFim;
+    currentTask.status = formState.status;
+    currentTask.prioridade = formState.prioridade;
+    if(currentTask.status==='concluido' && !currentTask.concludedAt){
+      currentTask.concludedAt = todayStr();
+    }
+    if(currentTask.status!=='concluido'){
+      currentTask.concludedAt = null;
+    }
+  } else {
+    const t = {
+      id: uid(),
+      marca, cidade, nome, demanda, dataInicio, dataFim,
+      status: formState.status,
+      prioridade: formState.prioridade,
+      updates: [],
+      milestones: [],
+      createdAt: new Date().toISOString(),
+      concludedAt: formState.status==='concluido' ? todayStr() : null
+    };
+    tasks.push(t);
+  }
+  await saveTasks();
+  closeModal();
+  render();
+}
+
+async function addUpdate(){
+  if(!currentTask) return;
+  const ta = document.getElementById('in-new-update');
+  const text = ta.value.trim();
+  if(!text) return;
+  if(!currentTask.updates) currentTask.updates=[];
+  currentTask.updates.push({id:uid(), text, date:new Date().toISOString()});
+  ta.value='';
+  await saveTasks();
+  renderUpdates(currentTask);
+  render();
+}
+
+async function completeTask(){
+  if(!currentTask) return;
+  currentTask.status='concluido';
+  currentTask.concludedAt = todayStr();
+  formState.status='concluido';
+  await saveTasks();
+  closeModal();
+  render();
+}
+
+async function reopenTask(){
+  if(!currentTask) return;
+  currentTask.status='andamento';
+  currentTask.concludedAt = null;
+  formState.status='andamento';
+  await saveTasks();
+  closeModal();
+  render();
+}
+
+async function deleteTask(){
+  if(!currentTask) return;
+  const ok = await showConfirm('Excluir esta demanda? Essa ação não pode ser desfeita.', 'Excluir demanda', 'Excluir');
+  if(!ok) return;
+  tasks = tasks.filter(t=>t.id!==currentTask.id);
+  await saveTasks();
+  closeModal();
+  render();
+  showToast('Demanda excluída.');
+}
+
+document.getElementById('overlay').addEventListener('click', (e)=>{
+  if(e.target.id==='overlay') closeModal();
+});
+
+initSelects();
+document.getElementById('brand-sub').textContent = USING_CLOUD_STORAGE
+  ? 'Grupo Javep · salvando na nuvem do Claude'
+  : 'Grupo Javep · salvando neste navegador';
+loadTasks();
+</script>
+</body>
+</html>
